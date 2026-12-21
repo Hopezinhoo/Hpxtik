@@ -76,16 +76,44 @@ const media=(()=>{
    URL.revokeObjectURL(url);
   }
  }
+ async function fetchMedia(url,signal,stage,music){
+  // Retry a stalled lookup or network failure once. Stop the lookup timer when streaming starts.
+  for(let attempt=0;attempt<2;attempt++){
+   signal.throwIfAborted();
+   const controller=new AbortController();
+   const stop=()=>controller.abort();
+   signal.addEventListener('abort',stop,{once:true});
+   const timeout=setTimeout(stop,attempt?90000:music?52000:35000);
+   try{
+    const response=await fetch(url,{signal:controller.signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
+    clearTimeout(timeout);
+    if(![502,503,504].includes(response.status)||attempt){
+     if(response.status===413)throw Error('O arquivo ultrapassa 125 MB.');
+     if(!response.ok)throw Error('Não foi possível obter o arquivo completo. Verifique o link ou tente novamente em alguns minutos.');
+     stage(music?'Recebendo a música…':'Recebendo o vídeo…');
+     const metadata=response.headers.get('X-HPX-Media');
+     return {file:await response.blob(),metadata};
+    }
+    await response.body?.cancel();
+   }catch(error){
+    signal.throwIfAborted();
+    if(attempt||(!controller.signal.aborted&&!(error instanceof TypeError))){
+     if(controller.signal.aborted)throw Error('O serviço demorou demais. Tente novamente em alguns minutos.');
+     throw error;
+    }
+   }finally{
+    clearTimeout(timeout);
+    signal.removeEventListener('abort',stop);
+   }
+   stage('O serviço demorou a responder. Tentando de novo…');
+  }
+ }
  async function fromApi(item,signal,stage){
   const music=item.source==='spotify';
   const base='https://hpx-midia-hopezinhoo.jazzygrape8192.chatgpt.site/v1/';
-  const response=await fetch(base+item.source+'/'+item.id,{signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
-  if(response.status===413)throw Error('O arquivo ultrapassa 125 MB.');
-  if(!response.ok)throw Error('Não foi possível obter o arquivo completo. Verifique o link ou tente novamente em alguns minutos.');
-  const details=JSON.parse(decodeURIComponent(response.headers.get('X-HPX-Media')||'null'));
+  const {file,metadata}=await fetchMedia(base+item.source+'/'+item.id,signal,stage,music);
+  const details=JSON.parse(decodeURIComponent(metadata||'null'));
   if(details?.id!==item.id)throw Error('O serviço não confirmou a mídia solicitada.');
-  stage(music?'Recebendo a música…':'Recebendo o vídeo…');
-  const file=await response.blob();
   if(file.size>maxBytes)throw Error('O arquivo ultrapassa 125 MB.');
   stage('Verificando duração…');
   await verifyMedia(file,music,details.duration,signal);
