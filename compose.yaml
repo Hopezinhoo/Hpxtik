@@ -1,0 +1,17 @@
+services:
+  hpx:
+    build: .
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    init: true
+    volumes:
+      - hpx-state:/app/.state
+    environment:
+      HPX_PUBLIC_URL: "${HPX_PUBLIC_URL:-}"
+      HPX_YTDL_URL: "${HPX_YTDL_URL-https://yt.gifted.co.ke}"
+      HPX_SNAPINSTA: "${HPX_SNAPINSTA:-1}"
+      COBALT_API_URL: "${COBALT_API_URL:-}"
+      COBALT_API_KEY: "${COBALT_API_KEY:-}"
+volumes:
+  hpx-state:

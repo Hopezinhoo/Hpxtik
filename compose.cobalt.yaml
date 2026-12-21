@@ -1,0 +1,14 @@
+services:
+  hpx:
+    depends_on:
+      - cobalt
+    environment:
+      COBALT_API_URL: "http://cobalt:9000"
+      COBALT_API_KEY: ""
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    init: true
+    read_only: true
+    restart: unless-stopped
+    environment:
+      API_URL: "http://cobalt:9000/"

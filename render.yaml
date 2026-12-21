@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: hpx-downloads
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: HPX_SNAPINSTA
+        value: "0"
+      - key: HPX_YTDL_URL
+        value: ""
