@@ -24,9 +24,9 @@
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="preload" href="./anton.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="./kyoto.webp" as="image">
-<link rel="stylesheet" href="./style.css?v=6">
-<script defer src="./media.js?v=6"></script>
-<script defer src="./client.js?v=6"></script>
+<link rel="stylesheet" href="./style.css?v=7">
+<script defer src="./media.js?v=7"></script>
+<script defer src="./client.js?v=7"></script>
 </head>
 <body>
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -96,17 +96,17 @@
 <section class="steps" id="guide">
 <article><i><svg><use href="#link"/></svg></i><h3>Cole o link</h3><p>Copie o link da publicação e cole no campo acima.</p></article>
 <article><i><svg><use href="#sliders"/></svg></i><h3>Escolha o formato</h3><p>Selecione MP4 para vídeo ou MP3 para áudio.</p></article>
-<article><i><svg><use href="#down"/></svg></i><h3>Baixe seu arquivo</h3><p>Salve o arquivo no navegador ou conclua no serviço indicado.</p></article>
+<article><i><svg><use href="#down"/></svg></i><h3>Baixe seu arquivo</h3><p>O download começa assim que o arquivo estiver pronto.</p></article>
 </section>
 </main>
 <footer><span>© 2026 HPX</span><button id="privacy"><svg><use href="#shield"/></svg>Privacidade e uso</button></footer>
 <dialog id="popup" aria-labelledby="heading"><div class="dialog-head"><h2 id="heading"></h2><button id="close" aria-label="Fechar"><svg><use href="#cross"/></svg></button></div><div id="content"></div></dialog>
 <template id="instructions">
-<details open><summary>Como faço um download?</summary><p>Cole um link de vídeo público do Instagram ou TikTok e escolha MP4 ou MP3. Se o download não começar automaticamente, toque em Salvar novamente.</p></details>
-<details><summary>Como baixar do YouTube e Spotify?</summary><p>Cole o link de um vídeo do YouTube ou de uma faixa do Spotify. O HPX abre o Yout ou o Spowload com o link preenchido para você concluir o download. O serviço externo pode limitar a qualidade ou a disponibilidade. Não forneça senhas a conversores.</p></details>
+<details open><summary>Como faço um download?</summary><p>Cole um link de vídeo público do Instagram, TikTok ou YouTube e escolha MP4 ou MP3. Se o download não começar automaticamente, toque em Salvar novamente.</p></details>
+<details><summary>Como baixar do YouTube e Spotify?</summary><p>Cole o link de um vídeo do YouTube ou de uma faixa do Spotify. Escolha MP4 ou MP3 para o YouTube. No Spotify, toque em Baixar MP3. O HPX confere a duração da faixa para evitar prévias. A disponibilidade depende dos serviços de mídia.</p></details>
 <details><summary>Posso converter arquivos do celular?</summary><p>Toque em Converter arquivo, escolha um áudio ou vídeo de até 125 MB e selecione o formato. O processamento é local. Na primeira conversão o navegador baixa o FFmpeg (cerca de 31 MB). Mantenha a página aberta.</p></details>
 <details><summary>Por que o download pode falhar?</summary><p>Alguns conteúdos exigem login ou ficam indisponíveis por região. Para Reels, use o link direto de uma publicação pública. Vídeos sem áudio não geram MP3. Em celulares com pouca memória, prefira arquivos menores.</p></details>
 </template>
-<template id="terms"><p>Baixe apenas conteúdo próprio ou autorizado. Respeite os termos de cada plataforma.</p><p>O HPX envia endereços de vídeos públicos ao TikWM ou ao DownloadGram. Para YouTube e Spotify, você continua em outro site. Esses serviços têm políticas próprias.</p><p>Arquivos do aparelho são processados neste navegador com o FFmpeg, carregado pelo jsDelivr ou unpkg. O HPX não envia esses arquivos para um servidor.</p><p>O histórico guarda neste navegador os últimos 12 links processados. Você pode limpá-lo a qualquer momento.</p></template>
+<template id="terms"><p>Baixe apenas conteúdo próprio ou autorizado. Respeite os termos de cada plataforma.</p><p>O HPX envia endereços de vídeos públicos ao TikWM ou ao DownloadGram. Para YouTube e Spotify, o HPX envia apenas o código do vídeo ou da faixa à sua API no ChatGPT Sites, que consulta o Gifted ou o Spowload. Esses serviços têm políticas próprias.</p><p>Arquivos do aparelho são processados neste navegador com o FFmpeg, carregado pelo jsDelivr ou unpkg. O HPX não envia esses arquivos para um servidor.</p><p>O histórico guarda neste navegador os últimos 12 links processados. Você pode limpá-lo a qualquer momento.</p></template>
 </body>
 </html>

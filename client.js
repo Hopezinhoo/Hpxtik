@@ -25,7 +25,7 @@ function select(name){
  current=name;
  for(const button of tabs)button.setAttribute('aria-pressed',String(button.dataset.site===name));
  input.placeholder='Cole o link do '+names[name]+' aqui';
- $('types').textContent=name==='spotify'?'MP3 · site externo':name==='youtube'?'MP4 e MP3 · site externo':'MP4 e MP3';
+ $('types').textContent=name==='spotify'?'MP3':'MP4 e MP3';
  $('hint').firstElementChild.replaceWith(icon(name==='spotify'?'sound':'movie'));
 }
 function info(text='',state='error'){
@@ -46,10 +46,9 @@ function reset(){
 }
 function actions(){
  const name=detect(extract(input.value));
- const away=name==='youtube'||name==='spotify';
- $('audioBtn').hidden=!name||away;
+ $('audioBtn').hidden=!name||name==='spotify';
  $('submit').firstElementChild.replaceWith(icon(name?'down':'search'));
- $('submit').lastElementChild.textContent=busy?'Aguarde…':!name?'Buscar':name==='spotify'?'Continuar no Spowload ↗':name==='youtube'?'Continuar no Yout ↗':'Baixar MP4';
+ $('submit').lastElementChild.textContent=busy?'Aguarde…':!name?'Buscar':name==='spotify'?'Baixar MP3':'Baixar MP4';
 }
 function extract(value){return value.trim().match(/https?:\/\/[^\s]+/i)?.[0]||value.trim()}
 $('audioBtn').onclick=()=>search('mp3');
@@ -113,13 +112,14 @@ async function download(item,format){
    if(active!==ctl)return;
    showResult(item)
   }
-  const file=format==='mp4'&&item.source!=='local'?item.file:await media.convert(item.file,format,ctl.signal,stage);
+  const direct=item.source==='spotify'||(format==='mp4'&&item.source!=='local');
+  const file=direct?item.file:await media.convert(item.file,format,ctl.signal,stage);
   if(active!==ctl)return;
   ctl.signal.throwIfAborted();
   if(objectUrl)URL.revokeObjectURL(objectUrl);
   objectUrl=URL.createObjectURL(file);
   const save=$('save');
-  save.href=objectUrl;save.download=media.clean(item.title)+'.'+format;
+  save.href=objectUrl;save.download=media.clean(item.source==='spotify'&&item.by?item.by+' - '+item.title:item.title)+'.'+format;
   $('size').textContent=format.toUpperCase()+' pronto · '+(file.size/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' MB';
   $('done').hidden=false;info();remember({...item,format});
   save.click();$('done').scrollIntoView({block:'nearest',behavior:'smooth'})
@@ -139,13 +139,7 @@ function search(preferred='mp4'){
  try{
   const item=media.parse(value);
   link=item.url;select(item.source);
-  if(item.external){
-   const a=el('a');a.href=item.external;a.target='_blank';a.rel='noopener noreferrer';
-   a.click();
-   info('Conclua o download na outra aba. Se ela não abrir, use o link abaixo.','notice');
-   a.textContent='Abrir novamente ↗';a.className='away';feedback.append(a);return
-  }
-  download(item,preferred)
+  download(item,item.source==='spotify'?'mp3':preferred)
  }catch(err){info(err.message)}
 }
 $('local').onclick=()=>file.click();

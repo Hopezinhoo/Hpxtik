@@ -180,6 +180,5 @@ dialog{padding:21px}
 @media(max-width:450px){.actions{gap:7px}.actions:has(#audioBtn:not([hidden])) button{padding:0 4px;font-size:13px;gap:6px}}
 @media(max-width:355px){.actions:has(#audioBtn:not([hidden])) svg{display:none}.aux,#local{font-size:11px}.choices button{gap:5px}}
 #feedback.notice{display:block}
-.away{margin-top:8px;display:block;color:var(--pale);text-decoration:underline}
 @media(max-width:900px){.actions:has(#audioBtn[hidden]) .action{padding:0 14px;font-size:14px}}
 @media(max-width:355px){.actions:has(#audioBtn[hidden]) .action{font-size:13px}}

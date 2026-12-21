@@ -21,12 +21,12 @@ const media=(()=>{
   if(['youtube.com','www.youtube.com','music.youtube.com','m.youtube.com','youtu.be'].includes(host)){
    id=host==='youtu.be'?path.slice(1):path==='/watch'?url.searchParams.get('v'):path.match(/^\/(?:shorts|embed|live)\/([\w-]+)$/)?.[1];
    if(!/^[\w-]{11}$/.test(id||''))throw Error('Use um link de vídeo ou Short do YouTube.');
-   return {source:'youtube',id,url:'https://www.youtube.com/watch?v='+id,external:'https://yout.com/video/'+id+'/'};
+   return {source:'youtube',id,url:'https://www.youtube.com/watch?v='+id};
   }
   if(host==='open.spotify.com'){
    id=path.match(/^\/(?:intl-[\w-]+\/)?(?:embed\/)?track\/([a-zA-Z0-9]{22})$/)?.[1];
    if(!id)throw Error('Cole o link do Spotify de uma faixa individual.');
-   return {source:'spotify',id,url:'https://open.spotify.com/track/'+id,external:'https://spowload.cc/spotify/track-'+id};
+   return {source:'spotify',id,url:'https://open.spotify.com/track/'+id};
   }
   throw Error('Confira o link. Para o Spotify, use open.spotify.com/track/.');
  }
@@ -50,9 +50,57 @@ const media=(()=>{
   if(signature!=='ftyp'||file.size<1000)throw Error('A publicação não retornou vídeo MP4.');
   return file.slice(0,file.size,'video/mp4');
  }
+ async function verifyMedia(file,music,expected,signal){
+  const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const mp3=bytes[0]===255&&(bytes[1]&0xe0)===0xe0||String.fromCharCode(...bytes.slice(0,3))==='ID3';
+  const mp4=String.fromCharCode(...bytes.slice(4,8))==='ftyp';
+  if(file.size<1024||!(music?mp3:mp4))throw Error('O serviço não entregou o formato solicitado.');
+  signal.throwIfAborted();
+  const player=document.createElement(music?'audio':'video');
+  const url=URL.createObjectURL(file);
+  try{
+   const actual=await new Promise((resolve,reject)=>{
+    const fail=()=>reject(Error('Não consegui verificar a duração do arquivo.'));
+    signal.addEventListener('abort',fail,{once:true});
+    player.preload='metadata';
+    player.onloadedmetadata=()=>resolve(player.duration);
+    player.onerror=fail;
+    player.src=url;
+   });
+   if(!Number.isFinite(actual)||!Number.isFinite(expected)||expected<=0||Math.abs(actual-expected)>Math.min(2.5,Math.max(music?0.55:1,expected*.012))){
+    throw Error(music?'A duração não confere com a faixa completa. Nenhuma prévia foi salva.':'A duração não confere com o vídeo. Tente novamente.');
+   }
+  }finally{
+   player.removeAttribute('src');
+   player.load();
+   URL.revokeObjectURL(url);
+  }
+ }
+ async function fromApi(item,signal,stage){
+  const music=item.source==='spotify';
+  const base='https://hpx-midia-hopezinhoo.jazzygrape8192.chatgpt.site/v1/';
+  const response=await fetch(base+item.source+'/'+item.id,{signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(response.status===413)throw Error('O arquivo ultrapassa 125 MB.');
+  if(!response.ok)throw Error('Não foi possível obter o arquivo completo. Verifique o link ou tente novamente em alguns minutos.');
+  const details=JSON.parse(decodeURIComponent(response.headers.get('X-HPX-Media')||'null'));
+  if(details?.id!==item.id)throw Error('O serviço não confirmou a mídia solicitada.');
+  stage(music?'Recebendo a música…':'Recebendo o vídeo…');
+  const file=await response.blob();
+  if(file.size>maxBytes)throw Error('O arquivo ultrapassa 125 MB.');
+  stage('Verificando duração…');
+  await verifyMedia(file,music,details.duration,signal);
+  const {title,by,duration,image}=details;
+  return {...item,title,by,duration,image:allowed(image,['i.scdn.co','i.ytimg.com'])?image:null,file,saved:Date.now()};
+ }
  async function resolve(item,signal,stage){
   if(recent && recent.url===item.url&&Date.now()-recent.saved<300000)return recent;
   recent=null;
+  if(item.source==='youtube'||item.source==='spotify'){
+   const result=await fromApi(item,signal,stage);
+   signal.throwIfAborted();
+   recent=result;
+   return result;
+  }
   let file,title,by,image,duration;
   if(item.source==='instagram'){
    const res=await request('https://api.downloadgram.org/media',signal,{method:'POST',body:new URLSearchParams({url:item.url})});
